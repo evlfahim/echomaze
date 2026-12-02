@@ -74,12 +74,15 @@ const trails: EchoTrail[] = []
 const sound = new SoundManager()
 
 function reset() {
+  cachedResizeKey = ''
   maze = generateLevelMaze(level, seed)
   state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
+  invalidateBestCache()
 }
 
 function nextLevel() {
+  cachedResizeKey = ''
   level++
   seed = defaultSeedForLevel(level)
   const input = document.getElementById('seed-input') as HTMLInputElement
@@ -87,6 +90,7 @@ function nextLevel() {
   maze = generateLevelMaze(level, seed)
   state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
+  invalidateBestCache()
 }
 
 function doPing() {
@@ -108,10 +112,16 @@ function doPing() {
   }
 }
 
+let cachedCellSize = 0
+let cachedResizeKey = ''
 function resize() {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const maxW = Math.min(window.innerWidth - 24, 900)
   const cellSize = Math.max(12, Math.floor(maxW / maze.cols))
+  const key = `${maze.cols}x${maze.rows}|${cellSize}|${dpr}`
+  if (key === cachedResizeKey) return
+  cachedResizeKey = key
+  cachedCellSize = cellSize
   canvas.width = maze.cols * cellSize * dpr
   canvas.height = maze.rows * cellSize * dpr
   canvas.style.width = `${maze.cols * cellSize}px`
@@ -128,7 +138,7 @@ function loop(now: number) {
   while (trails.length && now - trails[0].bornAt > 1000) trails.shift()
   resize()
   render(ctx, state, {
-    cellSize: canvas.width / (Math.min(2, window.devicePixelRatio || 1) * maze.cols),
+    cellSize: cachedCellSize,
     dpr: 1,
     trails,
     now,
@@ -140,14 +150,22 @@ function loop(now: number) {
   statStatus.textContent = state.status === 'won' ? 'You win!' : state.status === 'lost' ? 'Out of moves' : ''
   statLevel.textContent = `Level ${state.level}`
   statMoves.textContent = state.maxMoves !== null ? `Moves ${state.moves}/${state.maxMoves}` : `Moves ${state.moves}`
-  const best = loadBest(state.level)
+  const best = getCachedBest()
   statBest.textContent = best ? `Best ${best.score} · ${(best.timeMs / 1000).toFixed(1)}s` : 'Best —'
   requestAnimationFrame(loop)
 }
 
+let bestCache: { level: number; value: ReturnType<typeof loadBest> } | null = null
+function getCachedBest() {
+  if (!bestCache || bestCache.level !== state.level) bestCache = { level: state.level, value: loadBest(state.level) }
+  return bestCache.value
+}
+function invalidateBestCache() { bestCache = null }
+
 function recordWin() {
   if (state.status !== 'won') return
   saveBest(state.level, { score: state.score, timeMs: state.wonAtMs ?? state.elapsedMs, pings: state.pings })
+  invalidateBestCache()
 }
 
 function tryMove(dx: number, dy: number) {
@@ -206,9 +224,11 @@ document.getElementById('seed-form')!.addEventListener('submit', (e) => {
   const v = seedInput.value.trim()
   if (!v) return
   seed = v
+  cachedResizeKey = ''
   maze = generateLevelMaze(level, seed)
   state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
+  invalidateBestCache()
   syncUrl()
   last = performance.now()
 })
