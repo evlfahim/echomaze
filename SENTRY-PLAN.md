@@ -46,4 +46,4 @@ Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module
 - [x] 14. Cache canvas resize and best-score reads so they only run on state/viewport change, not every frame
 - [x] 15. Add a Playwright/browser smoke test covering canvas render and touch/swipe input
 - [x] 16. Re-export Maze and related core types from src/core/index.ts to match the README plugin-wrap docs
-- [ ] 17. Schedule echo tones on the AudioContext clock instead of per-echo setTimeout
+- [x] 17. Schedule echo tones on the AudioContext clock instead of per-echo setTimeout

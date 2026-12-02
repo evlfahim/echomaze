@@ -106,7 +106,7 @@ function doPing() {
       if (e.hit) {
         const dist = Math.hypot(e.hit.hitX - state.player.x - 0.5, e.hit.hitY - state.player.y - 0.5)
         const delay = Math.min(0.5, dist * 0.03)
-        setTimeout(() => sound.echo(0, dist), delay * 1000)
+        sound.echo(delay, dist)
       }
     }
   }
