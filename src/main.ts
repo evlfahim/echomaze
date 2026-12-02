@@ -2,6 +2,7 @@ import { generateMaze } from './core/maze'
 import { createGame, movePlayer, ping, tick } from './core/state'
 import { castEchoes } from './core/echo'
 import { render, type EchoTrail } from './ui/render'
+import { SoundManager } from './ui/audio'
 import './style.css'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
@@ -17,6 +18,7 @@ app.innerHTML = `
     <div class="controls">
       <button id="btn-ping">Ping (Space)</button>
       <button id="btn-reset">Reset</button>
+      <button id="btn-mute" aria-pressed="false">Sound: On</button>
     </div>
   </div>
   <canvas id="game" aria-label="EchoMaze canvas"></canvas>
@@ -37,6 +39,7 @@ const SEED = 'echomaze'
 let maze = generateMaze(COLS, ROWS, SEED)
 let state = createGame(maze)
 const trails: EchoTrail[] = []
+const sound = new SoundManager()
 
 function reset() {
   maze = generateMaze(COLS, ROWS, SEED)
@@ -48,9 +51,18 @@ function doPing() {
   const before = state.pings
   const result = ping(state, 16)
   if (result.pings > before) {
+    sound.ping()
     const echoes = castEchoes(state.maze, state.player.x, state.player.y, 16, 0, 1)
     const segments = echoes.flatMap((e) => e.segments)
     trails.push({ segments, bornAt: performance.now() })
+    // schedule echo tones based on first-hit distance
+    for (const e of echoes) {
+      if (e.hit) {
+        const dist = Math.hypot(e.hit.hitX - state.player.x - 0.5, e.hit.hitY - state.player.y - 0.5)
+        const delay = Math.min(0.5, dist * 0.03)
+        setTimeout(() => sound.echo(0, dist), delay * 1000)
+      }
+    }
   }
 }
 
@@ -89,14 +101,24 @@ function loop(now: number) {
 
 window.addEventListener('keydown', (e) => {
   const k = e.key
+  const wasWon = state.status === 'won'
+  const before = { x: state.player.x, y: state.player.y }
   if (k === 'ArrowUp' || k === 'w' || k === 'W') { movePlayer(state, 0, -1); e.preventDefault() }
   else if (k === 'ArrowDown' || k === 's' || k === 'S') { movePlayer(state, 0, 1); e.preventDefault() }
   else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { movePlayer(state, -1, 0); e.preventDefault() }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { movePlayer(state, 1, 0); e.preventDefault() }
+  if (state.player.x === before.x && state.player.y === before.y && state.status === 'playing' && (k.startsWith('Arrow') || /^[wasdWASD]$/.test(k))) sound.bump()
   else if (k === ' ') { doPing(); e.preventDefault() }
+  if (!wasWon && state.status === 'won') sound.win()
 })
 
 document.getElementById('btn-ping')!.addEventListener('click', doPing)
+const btnMute = document.getElementById('btn-mute')!
+btnMute.addEventListener('click', () => {
+  sound.setMuted(!sound.muted)
+  btnMute.textContent = sound.muted ? 'Sound: Off' : 'Sound: On'
+  btnMute.setAttribute('aria-pressed', String(sound.muted))
+})
 document.getElementById('btn-reset')!.addEventListener('click', () => { reset(); last = performance.now() })
 window.addEventListener('resize', resize)
 

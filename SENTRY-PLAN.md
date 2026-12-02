@@ -35,7 +35,7 @@ Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module
 - [x] 3. Implement ray-cast echo solver in src/core; add reflection/distance tests
 - [x] 4. Implement game state (player, revealed cells, score, timer) in src/core; add state tests
 - [x] 5. Render maze, player, and echo trail on canvas in src/ui; verify npm run dev
-- [ ] 6. Add WebAudio ping and echo tones with mute toggle; verify in browser
+- [x] 6. Add WebAudio ping and echo tones with mute toggle; verify in browser
 - [ ] 7. Add keyboard and touch movement plus ping action; verify path reveal
 - [ ] 8. Add levels, decoy walls, and win/lose conditions; add level tests
 - [ ] 9. Add score, timer, and localStorage best scores; verify refresh persistence
