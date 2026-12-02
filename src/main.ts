@@ -22,7 +22,14 @@ app.innerHTML = `
     </div>
   </div>
   <canvas id="game" aria-label="EchoMaze canvas"></canvas>
-  <p class="hint">Arrow keys / WASD to move · Space to ping · echoes reveal hidden corridors</p>
+  <div class="touch-pad" role="group" aria-label="Touch controls">
+    <button class="tp tp-up" data-dx="0" data-dy="-1" aria-label="Move up">▲</button>
+    <button class="tp tp-left" data-dx="-1" data-dy="0" aria-label="Move left">◀</button>
+    <button class="tp tp-ping" id="tp-ping" aria-label="Ping">◉</button>
+    <button class="tp tp-right" data-dx="1" data-dy="0" aria-label="Move right">▶</button>
+    <button class="tp tp-down" data-dx="0" data-dy="1" aria-label="Move down">▼</button>
+  </div>
+  <p class="hint">Arrow keys / WASD to move · Space to ping · swipe or use the pad on touch · echoes reveal hidden corridors</p>
 `
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
@@ -99,20 +106,49 @@ function loop(now: number) {
   requestAnimationFrame(loop)
 }
 
+function tryMove(dx: number, dy: number) {
+  const res = movePlayer(state, dx, dy)
+  if (!res.moved && res.reason === 'blocked' && state.status === 'playing') sound.bump()
+  return res
+}
+
 window.addEventListener('keydown', (e) => {
   const k = e.key
   const wasWon = state.status === 'won'
-  const before = { x: state.player.x, y: state.player.y }
-  if (k === 'ArrowUp' || k === 'w' || k === 'W') { movePlayer(state, 0, -1); e.preventDefault() }
-  else if (k === 'ArrowDown' || k === 's' || k === 'S') { movePlayer(state, 0, 1); e.preventDefault() }
-  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { movePlayer(state, -1, 0); e.preventDefault() }
-  else if (k === 'ArrowRight' || k === 'd' || k === 'D') { movePlayer(state, 1, 0); e.preventDefault() }
-  if (state.player.x === before.x && state.player.y === before.y && state.status === 'playing' && (k.startsWith('Arrow') || /^[wasdWASD]$/.test(k))) sound.bump()
+  if (k === 'ArrowUp' || k === 'w' || k === 'W') { tryMove(0, -1); e.preventDefault() }
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') { tryMove(0, 1); e.preventDefault() }
+  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { tryMove(-1, 0); e.preventDefault() }
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') { tryMove(1, 0); e.preventDefault() }
   else if (k === ' ') { doPing(); e.preventDefault() }
   if (!wasWon && state.status === 'won') sound.win()
 })
 
 document.getElementById('btn-ping')!.addEventListener('click', doPing)
+
+// Touch D-pad
+document.querySelectorAll<HTMLButtonElement>('.tp[data-dx]').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    tryMove(Number(btn.dataset.dx), Number(btn.dataset.dy))
+  })
+})
+document.getElementById('tp-ping')!.addEventListener('pointerdown', (e) => {
+  e.preventDefault()
+  doPing()
+})
+
+// Canvas swipe to move
+let touchStart: { x: number; y: number } | null = null
+canvas.addEventListener('pointerdown', (e) => { touchStart = { x: e.clientX, y: e.clientY } })
+canvas.addEventListener('pointerup', (e) => {
+  if (!touchStart) return
+  const dx = e.clientX - touchStart.x
+  const dy = e.clientY - touchStart.y
+  touchStart = null
+  if (Math.hypot(dx, dy) < 18) { doPing(); return }
+  if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0)
+  else tryMove(0, dy > 0 ? 1 : -1)
+})
 const btnMute = document.getElementById('btn-mute')!
 btnMute.addEventListener('click', () => {
   sound.setMuted(!sound.muted)

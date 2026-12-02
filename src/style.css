@@ -24,3 +24,23 @@ button:focus-visible { outline: 2px solid #60dcff; outline-offset: 2px; }
 canvas { border-radius: 10px; border: 1px solid #1e2a45; background: #0b1020; max-width: 100%; touch-action: none; }
 .hint { color: #6b7a9e; font-size: 0.75rem; margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.touch-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 6px;
+  margin-top: 4px;
+}
+.tp {
+  width: 56px; height: 56px; font-size: 1.2rem; border-radius: 12px;
+  background: #1b2540; color: #e5e9f5; border: 1px solid #33415f; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.tp:active { background: #2a3a5f; transform: scale(0.95); }
+.tp-up { grid-column: 2; grid-row: 1; }
+.tp-left { grid-column: 1; grid-row: 2; }
+.tp-ping { grid-column: 2; grid-row: 2; background: #24304f; color: #60dcff; }
+.tp-right { grid-column: 3; grid-row: 2; }
+.tp-down { grid-column: 2; grid-row: 3; }
+@media (hover: hover) and (pointer: fine) { .touch-pad { opacity: 0.85; } }
