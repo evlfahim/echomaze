@@ -30,7 +30,7 @@ Plain web app: TypeScript + Vite + Canvas + WebAudio, Vitest for tests, no paid 
 Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module, then wrap it as a Vite/Web component or npm package that renders the same core with any UI.
 
 ## Steps
-- [ ] 1. Set up Vite + TypeScript + Vitest and add npm test; run npm test
+- [x] 1. Set up Vite + TypeScript + Vitest and add npm test; run npm test
 - [ ] 2. Implement seeded recursive-backtracker maze generator in src/core; add maze tests
 - [ ] 3. Implement ray-cast echo solver in src/core; add reflection/distance tests
 - [ ] 4. Implement game state (player, revealed cells, score, timer) in src/core; add state tests
