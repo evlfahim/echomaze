@@ -15,7 +15,7 @@ app.innerHTML = `
       <span id="stat-time">0.0s</span>
       <span id="stat-score">Score 0</span>
       <span id="stat-pings">Pings 0</span>
-      <span id="stat-status"></span>
+      <span id="stat-status" aria-live="polite"></span>
       <span id="stat-level"></span>
       <span id="stat-moves"></span>
       <span id="stat-best"></span>
@@ -46,6 +46,8 @@ app.innerHTML = `
 `
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
+canvas.tabIndex = 0
+canvas.setAttribute('role','img')
 const ctx = canvas.getContext('2d')!
 const statTime = document.getElementById('stat-time')!
 const statScore = document.getElementById('stat-score')!

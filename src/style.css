@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: #070b16;
@@ -8,22 +9,31 @@ body {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 16px;
+  min-height: 100dvh;
+  padding: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
-#app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-.hud { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-h1 { font-size: 1.4rem; margin: 0; letter-spacing: 0.08em; }
-.stats { display: flex; gap: 12px; font-variant-numeric: tabular-nums; font-size: 0.85rem; color: #9fb0d8; }
-.controls { display: flex; gap: 8px; }
+#app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 960px; }
+.hud { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+h1 { font-size: clamp(1.1rem, 4vw, 1.5rem); margin: 0; letter-spacing: 0.08em; }
+.stats { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-variant-numeric: tabular-nums; font-size: 0.85rem; color: #9fb0d8; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+button, input { font-family: inherit; }
 button {
   background: #1b2540; color: #e5e9f5; border: 1px solid #33415f;
-  padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+  padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+  min-height: 44px; min-width: 44px;
 }
 button:hover { background: #24304f; }
-button:focus-visible { outline: 2px solid #60dcff; outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible, canvas:focus-visible {
+  outline: 2px solid #60dcff; outline-offset: 2px; border-radius: 6px;
+}
 canvas { border-radius: 10px; border: 1px solid #1e2a45; background: #0b1020; max-width: 100%; touch-action: none; }
-.hint { color: #6b7a9e; font-size: 0.75rem; margin: 0; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.hint { color: #6b7a9e; font-size: 0.75rem; margin: 0; text-align: center; max-width: 640px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 
 .touch-pad {
   display: grid;
@@ -44,7 +54,24 @@ canvas { border-radius: 10px; border: 1px solid #1e2a45; background: #0b1020; ma
 .tp-right { grid-column: 3; grid-row: 2; }
 .tp-down { grid-column: 2; grid-row: 3; }
 @media (hover: hover) and (pointer: fine) { .touch-pad { opacity: 0.85; } }
-.seed-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.seed-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .seed-row label { font-size: 0.8rem; opacity: 0.8; }
-.seed-row input { padding: 4px 6px; border-radius: 6px; border: 1px solid #444; background: #1a1a2e; color: #eee; width: 180px; }
-.seed-display { font-size: 0.75rem; opacity: 0.75; font-family: monospace; }
+.seed-row input { padding: 8px 6px; border-radius: 6px; border: 1px solid #444; background: #1a1a2e; color: #eee; width: min(180px, 40vw); min-height: 44px; }
+.seed-display { font-size: 0.75rem; opacity: 0.75; font-family: monospace; word-break: break-all; }
+
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .stats { font-size: 0.75rem; gap: 6px; }
+  button { padding: 8px 10px; font-size: 0.8rem; }
+  .touch-pad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); }
+  .tp { width: 52px; height: 52px; }
+  .hint { font-size: 0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp:active, button:active { transform: none; }
+}
+@media (prefers-contrast: more) {
+  body { background: #000; color: #fff; }
+  button, .tp { border-color: #fff; }
+  .hint, .stats { color: #d7e0f5; }
+}
