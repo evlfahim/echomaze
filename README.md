@@ -2,18 +2,48 @@
 
 A browser maze where every ping sends a sound wave that reflects off walls and reveals hidden corridors — sound is the core navigation mechanic, not decoration.
 
-## Quick start
+![EchoMaze desktop](docs/screenshots/desktop.png)
+![EchoMaze mobile](docs/screenshots/mobile.png)
+
+## Why EchoMaze?
+
+Generic mazes treat sound as decoration; EchoMaze makes it the mechanic.
+
+| | Generic maze | Sound-of-maze-generation | mBot-maze-solver | SoundMaze | **EchoMaze** |
+| --- | --- | --- | --- | --- | --- |
+| Sound as gameplay | — | audiblization (video) | — | — | ✅ echoes reveal geometry |
+| Runs in any browser | ✅ | ✅ | needs hardware | ✅ | ✅ |
+| Echoes reveal hidden paths | — | — | — | partial | ✅ |
+| Levels, scoring, tests | partial | — | — | partial | ✅ |
+
+## Features
+
+- Procedural seeded maze generation with solvable paths
+- Ray-cast echolocation: ping, reflections, distance / time-to-return
+- Hidden walls and paths revealed only by returning echoes
+- Keyboard, touch D-pad, swipe, and tap controls with a visible echo trail
+- Levels with increasing size, fog, and decoy walls
+- Score, timer, best-time persistence, and deterministic seeds
+- WebAudio ping/echo tones with mute and accessibility controls
+- Pure TypeScript core separated from canvas/DOM UI
+- Responsive canvas layout with reduced-motion support
+
+## Install & run
 
 ```bash
 npm install
 npm run dev      # dev server (Vite)
-npm test         # Vitest unit tests
-npm run test:e2e # Playwright browser smoke tests (canvas render + touch/swipe)
-npm run build    # production build -> dist/
-npm run check    # lint + typecheck + tests + build
 ```
 
 Open the printed local URL (default `http://localhost:5173`).
+
+## Tests
+
+```bash
+npm test         # Vitest unit tests (maze, echo, state, levels, scores, seed)
+npm run test:e2e # Playwright browser smoke tests (canvas render + touch/swipe)
+npm run check    # lint + typecheck + unit tests + production build
+```
 
 ## How to play
 
