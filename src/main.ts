@@ -1,4 +1,5 @@
 import { generateLevelMaze, getLevel } from './core/levels'
+import { seedFromUrl, seedToUrl, defaultSeedForLevel } from './core/seed'
 import { createGame, movePlayer, ping, tick } from './core/state'
 import { loadBest, saveBest } from './core/scores'
 import { castEchoes } from './core/echo'
@@ -25,6 +26,13 @@ app.innerHTML = `
       <button id="btn-next">Next Level</button>
       <button id="btn-mute" aria-pressed="false">Sound: On</button>
     </div>
+    <form id="seed-form" class="seed-row">
+      <label for="seed-input">Seed</label>
+      <input id="seed-input" type="text" autocomplete="off" spellcheck="false" />
+      <button type="submit">Apply</button>
+      <button type="button" id="btn-share">Copy link</button>
+      <span id="seed-display" class="seed-display" aria-live="polite"></span>
+    </form>
   </div>
   <canvas id="game" aria-label="EchoMaze canvas"></canvas>
   <div class="touch-pad" role="group" aria-label="Touch controls">
@@ -46,22 +54,35 @@ const statStatus = document.getElementById('stat-status')!
 const statLevel = document.getElementById('stat-level')!
 const statMoves = document.getElementById('stat-moves')!
 const statBest = document.getElementById('stat-best')!
-
 let level = 1
-let maze = generateLevelMaze(level)
+let seed = seedFromUrl(window.location.href) ?? defaultSeedForLevel(level)
+let maze = generateLevelMaze(level, seed)
 let state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
+const seedInput = document.getElementById('seed-input') as HTMLInputElement
+const seedDisplay = document.getElementById('seed-display')!
+seedInput.value = seed
+seedDisplay.textContent = `seed: ${seed}`
+function syncUrl() {
+  const url = seedToUrl(window.location.href, seed)
+  window.history.replaceState(null, '', url)
+  seedDisplay.textContent = `seed: ${seed}`
+}
+syncUrl()
 const trails: EchoTrail[] = []
 const sound = new SoundManager()
 
 function reset() {
-  maze = generateLevelMaze(level)
+  maze = generateLevelMaze(level, seed)
   state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
 }
 
 function nextLevel() {
   level++
-  maze = generateLevelMaze(level)
+  seed = defaultSeedForLevel(level)
+  const input = document.getElementById('seed-input') as HTMLInputElement
+  input.value = seed
+  maze = generateLevelMaze(level, seed)
   state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
 }
@@ -178,6 +199,22 @@ btnMute.addEventListener('click', () => {
   btnMute.setAttribute('aria-pressed', String(sound.muted))
 })
 document.getElementById('btn-reset')!.addEventListener('click', () => { reset(); last = performance.now() })
+document.getElementById('seed-form')!.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const v = seedInput.value.trim()
+  if (!v) return
+  seed = v
+  maze = generateLevelMaze(level, seed)
+  state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
+  trails.length = 0
+  syncUrl()
+  last = performance.now()
+})
+document.getElementById('btn-share')!.addEventListener('click', async () => {
+  const url = seedToUrl(window.location.href, seed)
+  try { await navigator.clipboard.writeText(url); seedDisplay.textContent = `copied! seed: ${seed}` }
+  catch { seedDisplay.textContent = url }
+})
 document.getElementById('btn-next')!.addEventListener('click', () => { nextLevel(); last = performance.now() })
 window.addEventListener('resize', resize)
 

@@ -77,8 +77,9 @@ export function addDecoys(maze: Maze, count: number, seed: string | number): Maz
   return { ...maze, walls, decoys }
 }
 
-export function generateLevelMaze(level: number): Maze {
+export function generateLevelMaze(level: number, seed?: string): Maze {
   const cfg = getLevel(level)
-  const maze = generateMaze(cfg.cols, cfg.rows, cfg.seed)
-  return addDecoys(maze, cfg.decoys, cfg.seed)
+  const effectiveSeed = seed ?? cfg.seed
+  const maze = generateMaze(cfg.cols, cfg.rows, effectiveSeed)
+  return addDecoys(maze, cfg.decoys, effectiveSeed)
 }

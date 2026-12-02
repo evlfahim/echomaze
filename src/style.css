@@ -44,3 +44,7 @@ canvas { border-radius: 10px; border: 1px solid #1e2a45; background: #0b1020; ma
 .tp-right { grid-column: 3; grid-row: 2; }
 .tp-down { grid-column: 2; grid-row: 3; }
 @media (hover: hover) and (pointer: fine) { .touch-pad { opacity: 0.85; } }
+.seed-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.seed-row label { font-size: 0.8rem; opacity: 0.8; }
+.seed-row input { padding: 4px 6px; border-radius: 6px; border: 1px solid #444; background: #1a1a2e; color: #eee; width: 180px; }
+.seed-display { font-size: 0.75rem; opacity: 0.75; font-family: monospace; }
