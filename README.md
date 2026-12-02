@@ -8,6 +8,7 @@ A browser maze where every ping sends a sound wave that reflects off walls and r
 npm install
 npm run dev      # dev server (Vite)
 npm test         # Vitest unit tests
+npm run test:e2e # Playwright browser smoke tests (canvas render + touch/swipe)
 npm run build    # production build -> dist/
 npm run check    # lint + typecheck + tests + build
 ```
@@ -58,6 +59,7 @@ src/ui/       Canvas rendering + WebAudio sound
   audio.ts     Ping/echo/win/bump tones with mute
 src/main.ts    UI wiring (HUD, input, canvas loop)
 tests/         Vitest unit tests for core modules
+tests/e2e/     Playwright browser smoke tests
 ```
 
 ## Plugin wrap
