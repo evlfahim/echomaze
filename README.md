@@ -71,6 +71,7 @@ import {
   generateLevelMaze, getLevel, createGame, movePlayer, ping, tick,
   castEchoes, loadBest, saveBest, seedFromUrl, seedToUrl,
 } from './src/core/index' // or import from individual files
+import type { Maze, GameState, EchoResult, LevelConfig, BestScore } from './src/core/index'
 ```
 
 To wrap it as a component/package: keep `src/core` untouched, render `GameState` with your own canvas/DOM/Web component, and drive it with `movePlayer` / `ping` / `tick`. The UI layer (`src/ui`) is a reference implementation, not a dependency of the core.
