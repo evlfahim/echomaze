@@ -41,5 +41,5 @@ Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module
 - [x] 9. Add score, timer, and localStorage best scores; verify refresh persistence
 - [x] 10. Add deterministic seed input and shareable seed display; verify same seed same maze
 - [x] 11. Add responsive layout, reduced-motion, and keyboard focus styles; verify at mobile width
-- [ ] 12. Add lint/typecheck and production build; run npm run build
+- [x] 12. Add lint/typecheck and production build; run npm run build
 - [ ] 13. Write README with run, test, seed, controls, and plugin-wrap instructions
