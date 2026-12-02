@@ -1,4 +1,4 @@
-import { generateMaze } from './core/maze'
+import { generateLevelMaze, getLevel } from './core/levels'
 import { createGame, movePlayer, ping, tick } from './core/state'
 import { castEchoes } from './core/echo'
 import { render, type EchoTrail } from './ui/render'
@@ -14,10 +14,13 @@ app.innerHTML = `
       <span id="stat-score">Score 0</span>
       <span id="stat-pings">Pings 0</span>
       <span id="stat-status"></span>
+      <span id="stat-level"></span>
+      <span id="stat-moves"></span>
     </div>
     <div class="controls">
       <button id="btn-ping">Ping (Space)</button>
       <button id="btn-reset">Reset</button>
+      <button id="btn-next">Next Level</button>
       <button id="btn-mute" aria-pressed="false">Sound: On</button>
     </div>
   </div>
@@ -38,19 +41,25 @@ const statTime = document.getElementById('stat-time')!
 const statScore = document.getElementById('stat-score')!
 const statPings = document.getElementById('stat-pings')!
 const statStatus = document.getElementById('stat-status')!
+const statLevel = document.getElementById('stat-level')!
+const statMoves = document.getElementById('stat-moves')!
 
-const COLS = 21
-const ROWS = 15
-const SEED = 'echomaze'
-
-let maze = generateMaze(COLS, ROWS, SEED)
-let state = createGame(maze)
+let level = 1
+let maze = generateLevelMaze(level)
+let state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
 const trails: EchoTrail[] = []
 const sound = new SoundManager()
 
 function reset() {
-  maze = generateMaze(COLS, ROWS, SEED)
-  state = createGame(maze)
+  maze = generateLevelMaze(level)
+  state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
+  trails.length = 0
+}
+
+function nextLevel() {
+  level++
+  maze = generateLevelMaze(level)
+  state = createGame(maze, { level, maxMoves: getLevel(level).maxMoves })
   trails.length = 0
 }
 
@@ -102,7 +111,9 @@ function loop(now: number) {
   statTime.textContent = `${(state.elapsedMs / 1000).toFixed(1)}s`
   statScore.textContent = `Score ${state.score}`
   statPings.textContent = `Pings ${state.pings}`
-  statStatus.textContent = state.status === 'won' ? 'You win!' : state.status === 'lost' ? 'Lost' : ''
+  statStatus.textContent = state.status === 'won' ? 'You win!' : state.status === 'lost' ? 'Out of moves' : ''
+  statLevel.textContent = `Level ${state.level}`
+  statMoves.textContent = state.maxMoves !== null ? `Moves ${state.moves}/${state.maxMoves}` : `Moves ${state.moves}`
   requestAnimationFrame(loop)
 }
 
@@ -156,6 +167,7 @@ btnMute.addEventListener('click', () => {
   btnMute.setAttribute('aria-pressed', String(sound.muted))
 })
 document.getElementById('btn-reset')!.addEventListener('click', () => { reset(); last = performance.now() })
+document.getElementById('btn-next')!.addEventListener('click', () => { nextLevel(); last = performance.now() })
 window.addEventListener('resize', resize)
 
 resize()

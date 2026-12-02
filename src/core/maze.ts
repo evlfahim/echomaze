@@ -6,6 +6,7 @@ export interface Maze {
   start: { x: number; y: number }
   end: { x: number; y: number }
   seed: number
+  decoys?: string[]
 }
 
 export function hashSeed(seed: string | number): number {

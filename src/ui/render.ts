@@ -36,6 +36,14 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, opts: Re
   }
 
   // Walls (only drawn if adjacent cell revealed or wall borders revealed cell)
+  const decoySet = new Set(maze.decoys ?? [])
+  const isDecoy = (x: number, y: number, bit: number) => {
+    if (bit === E) return decoySet.has(`${x},${y},E`)
+    if (bit === W) return decoySet.has(`${x - 1},${y},E`)
+    if (bit === S) return decoySet.has(`${x},${y},S`)
+    if (bit === N) return decoySet.has(`${x},${y - 1},S`)
+    return false
+  }
   ctx.strokeStyle = '#5b6b9e'
   ctx.lineWidth = Math.max(1, cs * 0.08)
   ctx.lineCap = 'round'
@@ -47,6 +55,8 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, opts: Re
       const drawWall = (bit: number, adjacentRevealed: boolean) => {
         if (!(wall & bit)) return
         if (!revealed && !adjacentRevealed) return
+        if (isDecoy(x, y, bit)) ctx.strokeStyle = '#f472b6'
+        else ctx.strokeStyle = '#5b6b9e'
         ctx.beginPath()
         if (bit === N) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cs, y0) }
         if (bit === S) { ctx.moveTo(x0, y0 + cs); ctx.lineTo(x0 + cs, y0 + cs) }

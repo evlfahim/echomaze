@@ -18,6 +18,8 @@ export interface GameState {
   score: number
   status: GameStatus
   wonAtMs: number | null
+  level: number
+  maxMoves: number | null
 }
 
 export interface MoveResult {
@@ -32,7 +34,7 @@ export interface PingResult {
 
 export const key = (x: number, y: number) => `${x},${y}`
 
-export function createGame(maze: Maze): GameState {
+export function createGame(maze: Maze, opts: { level?: number; maxMoves?: number | null } = {}): GameState {
   const revealed = new Set<string>()
   revealed.add(key(maze.start.x, maze.start.y))
   return {
@@ -45,6 +47,8 @@ export function createGame(maze: Maze): GameState {
     score: 0,
     status: 'playing',
     wonAtMs: null,
+    level: opts.level ?? 1,
+    maxMoves: opts.maxMoves ?? null,
   }
 }
 
@@ -75,6 +79,11 @@ export function movePlayer(state: GameState, dx: number, dy: number): MoveResult
     state.status = 'won'
     state.wonAtMs = state.elapsedMs
     state.score += 1000 + Math.max(0, 500 - Math.floor(state.elapsedMs / 1000) * 10)
+    return { moved: true, reason: 'won' }
+  }
+  if (state.maxMoves !== null && state.moves >= state.maxMoves) {
+    state.status = 'lost'
+    return { moved: true, reason: 'lost' }
   }
   return { moved: true }
 }
