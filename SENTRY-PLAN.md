@@ -38,7 +38,7 @@ Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module
 - [x] 6. Add WebAudio ping and echo tones with mute toggle; verify in browser
 - [x] 7. Add keyboard and touch movement plus ping action; verify path reveal
 - [x] 8. Add levels, decoy walls, and win/lose conditions; add level tests
-- [ ] 9. Add score, timer, and localStorage best scores; verify refresh persistence
+- [x] 9. Add score, timer, and localStorage best scores; verify refresh persistence
 - [ ] 10. Add deterministic seed input and shareable seed display; verify same seed same maze
 - [ ] 11. Add responsive layout, reduced-motion, and keyboard focus styles; verify at mobile width
 - [ ] 12. Add lint/typecheck and production build; run npm run build

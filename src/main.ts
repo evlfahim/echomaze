@@ -1,5 +1,6 @@
 import { generateLevelMaze, getLevel } from './core/levels'
 import { createGame, movePlayer, ping, tick } from './core/state'
+import { loadBest, saveBest } from './core/scores'
 import { castEchoes } from './core/echo'
 import { render, type EchoTrail } from './ui/render'
 import { SoundManager } from './ui/audio'
@@ -16,6 +17,7 @@ app.innerHTML = `
       <span id="stat-status"></span>
       <span id="stat-level"></span>
       <span id="stat-moves"></span>
+      <span id="stat-best"></span>
     </div>
     <div class="controls">
       <button id="btn-ping">Ping (Space)</button>
@@ -43,6 +45,7 @@ const statPings = document.getElementById('stat-pings')!
 const statStatus = document.getElementById('stat-status')!
 const statLevel = document.getElementById('stat-level')!
 const statMoves = document.getElementById('stat-moves')!
+const statBest = document.getElementById('stat-best')!
 
 let level = 1
 let maze = generateLevelMaze(level)
@@ -114,24 +117,32 @@ function loop(now: number) {
   statStatus.textContent = state.status === 'won' ? 'You win!' : state.status === 'lost' ? 'Out of moves' : ''
   statLevel.textContent = `Level ${state.level}`
   statMoves.textContent = state.maxMoves !== null ? `Moves ${state.moves}/${state.maxMoves}` : `Moves ${state.moves}`
+  const best = loadBest(state.level)
+  statBest.textContent = best ? `Best ${best.score} · ${(best.timeMs / 1000).toFixed(1)}s` : 'Best —'
   requestAnimationFrame(loop)
 }
 
+function recordWin() {
+  if (state.status !== 'won') return
+  saveBest(state.level, { score: state.score, timeMs: state.wonAtMs ?? state.elapsedMs, pings: state.pings })
+}
+
 function tryMove(dx: number, dy: number) {
+  const wasPlaying = state.status === 'playing'
   const res = movePlayer(state, dx, dy)
   if (!res.moved && res.reason === 'blocked' && state.status === 'playing') sound.bump()
+  if (wasPlaying && state.status === 'won') { sound.win(); recordWin() }
   return res
 }
 
 window.addEventListener('keydown', (e) => {
   const k = e.key
-  const wasWon = state.status === 'won'
   if (k === 'ArrowUp' || k === 'w' || k === 'W') { tryMove(0, -1); e.preventDefault() }
   else if (k === 'ArrowDown' || k === 's' || k === 'S') { tryMove(0, 1); e.preventDefault() }
   else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { tryMove(-1, 0); e.preventDefault() }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { tryMove(1, 0); e.preventDefault() }
   else if (k === ' ') { doPing(); e.preventDefault() }
-  if (!wasWon && state.status === 'won') sound.win()
+  // win sound/record handled inside tryMove
 })
 
 document.getElementById('btn-ping')!.addEventListener('click', doPing)
