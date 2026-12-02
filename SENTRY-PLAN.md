@@ -31,7 +31,7 @@ Keep src/core pure and UI-free; export maze/echo/game-state as a small TS module
 
 ## Steps
 - [x] 1. Set up Vite + TypeScript + Vitest and add npm test; run npm test
-- [ ] 2. Implement seeded recursive-backtracker maze generator in src/core; add maze tests
+- [x] 2. Implement seeded recursive-backtracker maze generator in src/core; add maze tests
 - [ ] 3. Implement ray-cast echo solver in src/core; add reflection/distance tests
 - [ ] 4. Implement game state (player, revealed cells, score, timer) in src/core; add state tests
 - [ ] 5. Render maze, player, and echo trail on canvas in src/ui; verify npm run dev
